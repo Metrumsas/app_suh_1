@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
   ChevronDown,
@@ -1354,13 +1354,13 @@ export default function SedeServiciosREPSManager({
                 const isDetailOpen = detailViewItem?.id === srv.id
                 const isBeingEdited = formOpen && editingId === srv.id
                 return (
-                  <tr
-                    key={srv.id}
-                    style={{
-                      borderTop: idx === 0 ? 'none' : '1px solid #e2e8f0',
-                      background: isBeingEdited ? '#eff6ff' : isDetailOpen ? '#f0f7ff' : '#ffffff',
-                    }}
-                  >
+                  <Fragment key={srv.id}>
+                    <tr
+                      style={{
+                        borderTop: idx === 0 ? 'none' : '1px solid #e2e8f0',
+                        background: isBeingEdited ? '#eff6ff' : isDetailOpen ? '#f0f7ff' : '#ffffff',
+                      }}
+                    >
                     <td style={{ padding: '12px 14px', verticalAlign: 'middle', textAlign: 'left' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                         <button
@@ -1583,218 +1583,221 @@ export default function SedeServiciosREPSManager({
                         </div>
                       </td>
                     )}
-                  </tr>
+                    </tr>
+                    {isDetailOpen && (
+                      <tr style={{ background: '#f8fafc', borderTop: '1px solid #cbd5e1' }}>
+                        <td colSpan={readOnly ? 4 : 5} style={{ padding: '12px 14px' }}>
+                          <div
+                            style={{
+                              border: '1.5px solid #1e3a8a',
+                              borderRadius: 10,
+                              overflow: 'hidden',
+                              background: '#fff',
+                            }}
+                          >
+                            <div
+                              style={{
+                                background: '#1e3a8a',
+                                color: '#fff',
+                                padding: '10px 16px',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                              }}
+                            >
+                              <strong style={{ fontSize: 12.5 }}>
+                                FICHA DEL SERVICIO · {srv.codigo_servicio} —{' '}
+                                {srv.nombre_servicio}
+                              </strong>
+                              <button
+                                type="button"
+                                className="icon-button"
+                                style={{ color: '#fff' }}
+                                onClick={() => setDetailViewItem(null)}
+                              >
+                                <X size={16} />
+                              </button>
+                            </div>
+
+                            <div style={{ padding: 16, display: 'grid', gap: 12, fontSize: 12 }}>
+                              <div
+                                style={{
+                                  display: 'grid',
+                                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                                  gap: 10,
+                                  padding: 12,
+                                  background: '#f8fafc',
+                                  borderRadius: 8,
+                                  border: '1px solid #e2e8f0',
+                                }}
+                              >
+                                <div>
+                                  <small style={{ color: '#64748b', display: 'block', fontSize: 10.5 }}>
+                                    GRUPO DE SERVICIO
+                                  </small>
+                                  <strong style={{ color: '#0f172a' }}>{srv.grupo}</strong>
+                                </div>
+                                <div>
+                                  <small style={{ color: '#64748b', display: 'block', fontSize: 10.5 }}>
+                                    CÓDIGO Y NOMBRE DEL SERVICIO
+                                  </small>
+                                  <strong style={{ color: '#0f172a' }}>
+                                    {srv.codigo_servicio} — {srv.nombre_servicio}
+                                  </strong>
+                                </div>
+                                <div>
+                                  <small style={{ color: '#64748b', display: 'block', fontSize: 10.5 }}>
+                                    NÚMERO DISTINTIVO
+                                  </small>
+                                  {srv.distintivo_pdf_data ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        openPdfDataUrlInNewTab(
+                                          srv.distintivo_pdf_data!,
+                                          srv.distintivo_pdf_nombre ||
+                                            `Distintivo_${srv.codigo_servicio}_${srv.numero_distintivo}.pdf`,
+                                        )
+                                      }
+                                      style={{
+                                        border: 'none',
+                                        background: 'transparent',
+                                        padding: 0,
+                                        color: '#1d4ed8',
+                                        fontWeight: 700,
+                                        fontSize: 12.5,
+                                        cursor: 'pointer',
+                                        textDecoration: 'underline',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 5,
+                                      }}
+                                    >
+                                      <FileDown size={13} /> {srv.numero_distintivo || 'Abrir PDF Distintivo'}
+                                    </button>
+                                  ) : (
+                                    <strong style={{ color: '#1d4ed8', display: 'block' }}>
+                                      {srv.numero_distintivo || 'No registrado'}
+                                    </strong>
+                                  )}
+                                </div>
+                                <div>
+                                  <small style={{ color: '#64748b', display: 'block', fontSize: 10.5 }}>
+                                    COMPLEJIDAD Y FECHA DE APERTURA
+                                  </small>
+                                  <strong style={{ color: '#0f172a' }}>
+                                    {srv.complejidad.toUpperCase()} · {formatDateES(srv.fecha_apertura)}
+                                  </strong>
+                                </div>
+                              </div>
+
+                              {/* Horario de Atención en la Ficha/Descripción del Servicio */}
+                              <div
+                                style={{
+                                  border: '1px solid #cbd5e1',
+                                  borderRadius: 8,
+                                  overflow: 'hidden',
+                                  background: '#fff',
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    background: '#f1f5f9',
+                                    borderBottom: '1px solid #cbd5e1',
+                                    padding: '6px 12px',
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                    color: '#1e3a8a',
+                                  }}
+                                >
+                                  HORARIO DE ATENCIÓN DEL SERVICIO (LUNES A DOMINGO)
+                                </div>
+                                <div
+                                  style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                                    textAlign: 'center',
+                                  }}
+                                >
+                                  {(
+                                    [
+                                      ['Lunes', srv.horarios?.lunes],
+                                      ['Martes', srv.horarios?.martes],
+                                      ['Miércoles', srv.horarios?.miercoles],
+                                      ['Jueves', srv.horarios?.jueves],
+                                      ['Viernes', srv.horarios?.viernes],
+                                      ['Sábado', srv.horarios?.sabado],
+                                      ['Domingo', srv.horarios?.domingo],
+                                    ] as const
+                                  ).map(([label, val], i) => (
+                                    <div
+                                      key={label}
+                                      style={{
+                                        borderRight: i < 6 ? '1px solid #e2e8f0' : 'none',
+                                      }}
+                                    >
+                                      <div
+                                        style={{
+                                          background: '#1e3a8a',
+                                          color: '#fff',
+                                          padding: '5px 4px',
+                                          fontSize: 10.5,
+                                          fontWeight: 700,
+                                        }}
+                                      >
+                                        {label}
+                                      </div>
+                                      <div style={{ padding: '7px 4px', fontSize: 11, fontWeight: 600, color: '#334155' }}>
+                                        {val || 'Cerrado'}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* 4 tarjetas de Modalidades alineadas en grilla simétrica */}
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                                <div style={{ padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                                  <strong style={{ display: 'block', color: '#1e3a8a', marginBottom: 4 }}>
+                                    1. Modalidad Intramural
+                                  </strong>
+                                  <span>Intramural: <strong>{srv.modalidades.intramural ? 'SÍ' : 'NO'}</strong></span>
+                                </div>
+                                <div style={{ padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                                  <strong style={{ display: 'block', color: '#1e3a8a', marginBottom: 4 }}>
+                                    2. Modalidad Extramural
+                                  </strong>
+                                  <span>
+                                    Unidad Móvil (<strong>{srv.modalidades.extramural_unidad_movil ? 'SÍ' : 'NO'}</strong>) · Domiciliario (<strong>{srv.modalidades.extramural_domiciliario ? 'SÍ' : 'NO'}</strong>) · Jornada (<strong>{srv.modalidades.extramural_jornada_salud ? 'SÍ' : 'NO'}</strong>)
+                                  </span>
+                                </div>
+                                <div style={{ padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                                  <strong style={{ display: 'block', color: '#1e3a8a', marginBottom: 4 }}>
+                                    3. Telemedicina — Prestador de Referencia
+                                  </strong>
+                                  <span>
+                                    Interactiva (<strong>{srv.modalidades.telemedicina_ref_interactiva ? 'SÍ' : 'NO'}</strong>) · No Interactiva (<strong>{srv.modalidades.telemedicina_ref_no_interactiva ? 'SÍ' : 'NO'}</strong>) · Telexperticia (<strong>{srv.modalidades.telemedicina_ref_telexperticia ? 'SÍ' : 'NO'}</strong>) · Telemonitoreo (<strong>{srv.modalidades.telemedicina_ref_telemonitoreo ? 'SÍ' : 'NO'}</strong>)
+                                  </span>
+                                </div>
+                                <div style={{ padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                                  <strong style={{ display: 'block', color: '#1e3a8a', marginBottom: 4 }}>
+                                    4. Telemedicina — Prestador Remisor
+                                  </strong>
+                                  <span>
+                                    Telexperticia (<strong>{srv.modalidades.telemedicina_rem_telexperticia ? 'SÍ' : 'NO'}</strong>) · Telemonitoreo (<strong>{srv.modalidades.telemedicina_rem_telemonitoreo ? 'SÍ' : 'NO'}</strong>)
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 )
               })}
             </tbody>
           </table>
-        </div>
-      )}
-
-      {/* Vista Ampliada del Servicio seleccionado (Con Horario de Atención y Modalidades en grilla limpia) */}
-      {detailViewItem && (
-        <div
-          style={{
-            border: '1.5px solid #1e3a8a',
-            borderRadius: 10,
-            overflow: 'hidden',
-            background: '#fff',
-          }}
-        >
-          <div
-            style={{
-              background: '#1e3a8a',
-              color: '#fff',
-              padding: '10px 16px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <strong style={{ fontSize: 12.5 }}>
-              FICHA DEL SERVICIO · {detailViewItem.codigo_servicio} —{' '}
-              {detailViewItem.nombre_servicio}
-            </strong>
-            <button
-              type="button"
-              className="icon-button"
-              style={{ color: '#fff' }}
-              onClick={() => setDetailViewItem(null)}
-            >
-              <X size={16} />
-            </button>
-          </div>
-
-          <div style={{ padding: 16, display: 'grid', gap: 12, fontSize: 12 }}>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-                gap: 10,
-                padding: 12,
-                background: '#f8fafc',
-                borderRadius: 8,
-                border: '1px solid #e2e8f0',
-              }}
-            >
-              <div>
-                <small style={{ color: '#64748b', display: 'block', fontSize: 10.5 }}>
-                  GRUPO DE SERVICIO
-                </small>
-                <strong style={{ color: '#0f172a' }}>{detailViewItem.grupo}</strong>
-              </div>
-              <div>
-                <small style={{ color: '#64748b', display: 'block', fontSize: 10.5 }}>
-                  CÓDIGO Y NOMBRE DEL SERVICIO
-                </small>
-                <strong style={{ color: '#0f172a' }}>
-                  {detailViewItem.codigo_servicio} — {detailViewItem.nombre_servicio}
-                </strong>
-              </div>
-              <div>
-                <small style={{ color: '#64748b', display: 'block', fontSize: 10.5 }}>
-                  NÚMERO DISTINTIVO
-                </small>
-                {detailViewItem.distintivo_pdf_data ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openPdfDataUrlInNewTab(
-                        detailViewItem.distintivo_pdf_data!,
-                        detailViewItem.distintivo_pdf_nombre ||
-                          `Distintivo_${detailViewItem.codigo_servicio}_${detailViewItem.numero_distintivo}.pdf`,
-                      )
-                    }
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      padding: 0,
-                      color: '#1d4ed8',
-                      fontWeight: 700,
-                      fontSize: 12.5,
-                      cursor: 'pointer',
-                      textDecoration: 'underline',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                    }}
-                  >
-                    <FileDown size={13} /> {detailViewItem.numero_distintivo || 'Abrir PDF Distintivo'}
-                  </button>
-                ) : (
-                  <strong style={{ color: '#1d4ed8', display: 'block' }}>
-                    {detailViewItem.numero_distintivo || 'No registrado'}
-                  </strong>
-                )}
-              </div>
-              <div>
-                <small style={{ color: '#64748b', display: 'block', fontSize: 10.5 }}>
-                  COMPLEJIDAD Y FECHA DE APERTURA
-                </small>
-                <strong style={{ color: '#0f172a' }}>
-                  {detailViewItem.complejidad.toUpperCase()} · {formatDateES(detailViewItem.fecha_apertura)}
-                </strong>
-              </div>
-            </div>
-
-            {/* Horario de Atención en la Ficha/Descripción del Servicio */}
-            <div
-              style={{
-                border: '1px solid #cbd5e1',
-                borderRadius: 8,
-                overflow: 'hidden',
-                background: '#fff',
-              }}
-            >
-              <div
-                style={{
-                  background: '#f1f5f9',
-                  borderBottom: '1px solid #cbd5e1',
-                  padding: '6px 12px',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: '#1e3a8a',
-                }}
-              >
-                HORARIO DE ATENCIÓN DEL SERVICIO (LUNES A DOMINGO)
-              </div>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-                  textAlign: 'center',
-                }}
-              >
-                {(
-                  [
-                    ['Lunes', detailViewItem.horarios?.lunes],
-                    ['Martes', detailViewItem.horarios?.martes],
-                    ['Miércoles', detailViewItem.horarios?.miercoles],
-                    ['Jueves', detailViewItem.horarios?.jueves],
-                    ['Viernes', detailViewItem.horarios?.viernes],
-                    ['Sábado', detailViewItem.horarios?.sabado],
-                    ['Domingo', detailViewItem.horarios?.domingo],
-                  ] as const
-                ).map(([label, val], i) => (
-                  <div
-                    key={label}
-                    style={{
-                      borderRight: i < 6 ? '1px solid #e2e8f0' : 'none',
-                    }}
-                  >
-                    <div
-                      style={{
-                        background: '#1e3a8a',
-                        color: '#fff',
-                        padding: '5px 4px',
-                        fontSize: 10.5,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {label}
-                    </div>
-                    <div style={{ padding: '7px 4px', fontSize: 11, fontWeight: 600, color: '#334155' }}>
-                      {val || 'Cerrado'}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 4 tarjetas de Modalidades alineadas en grilla simétrica */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-              <div style={{ padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                <strong style={{ display: 'block', color: '#1e3a8a', marginBottom: 4 }}>
-                  1. Modalidad Intramural
-                </strong>
-                <span>Intramural: <strong>{detailViewItem.modalidades.intramural ? 'SÍ' : 'NO'}</strong></span>
-              </div>
-              <div style={{ padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                <strong style={{ display: 'block', color: '#1e3a8a', marginBottom: 4 }}>
-                  2. Modalidad Extramural
-                </strong>
-                <span>
-                  Unidad Móvil (<strong>{detailViewItem.modalidades.extramural_unidad_movil ? 'SÍ' : 'NO'}</strong>) · Domiciliario (<strong>{detailViewItem.modalidades.extramural_domiciliario ? 'SÍ' : 'NO'}</strong>) · Jornada (<strong>{detailViewItem.modalidades.extramural_jornada_salud ? 'SÍ' : 'NO'}</strong>)
-                </span>
-              </div>
-              <div style={{ padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                <strong style={{ display: 'block', color: '#1e3a8a', marginBottom: 4 }}>
-                  3. Telemedicina — Prestador de Referencia
-                </strong>
-                <span>
-                  Interactiva (<strong>{detailViewItem.modalidades.telemedicina_ref_interactiva ? 'SÍ' : 'NO'}</strong>) · No Interactiva (<strong>{detailViewItem.modalidades.telemedicina_ref_no_interactiva ? 'SÍ' : 'NO'}</strong>) · Telexperticia (<strong>{detailViewItem.modalidades.telemedicina_ref_telexperticia ? 'SÍ' : 'NO'}</strong>) · Telemonitoreo (<strong>{detailViewItem.modalidades.telemedicina_ref_telemonitoreo ? 'SÍ' : 'NO'}</strong>)
-                </span>
-              </div>
-              <div style={{ padding: 10, background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                <strong style={{ display: 'block', color: '#1e3a8a', marginBottom: 4 }}>
-                  4. Telemedicina — Prestador Remisor
-                </strong>
-                <span>
-                  Telexperticia (<strong>{detailViewItem.modalidades.telemedicina_rem_telexperticia ? 'SÍ' : 'NO'}</strong>) · Telemonitoreo (<strong>{detailViewItem.modalidades.telemedicina_rem_telemonitoreo ? 'SÍ' : 'NO'}</strong>)
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
       )}
     </div>

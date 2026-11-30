@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertTriangle, Building2, ShieldCheck, X } from 'lucide-react'
 import type { AppUser, Sede, SedeServicioHabilitadoREPS, SuhDatabase } from '../lib/types'
 import { CATALOGO_CRITERIOS_ADMIN } from '../lib/normativa-3100'
@@ -17,6 +17,14 @@ import {
 } from '../lib/colombia-reps-map'
 import SedeServiciosREPSManager from './SedeServiciosREPSManager'
 
+function createInitialCapacidadCantidades(): Record<string, number> {
+  const initial: Record<string, number> = {}
+  for (const item of CATALOGO_CAPACIDAD_INSTALADA_REPS_3100) {
+    initial[item.id] = 0
+  }
+  return initial
+}
+
 export default function SedeGeoModal({
   currentUser,
   isOpen,
@@ -30,73 +38,75 @@ export default function SedeGeoModal({
   const today = todayISO()
   const [nombre, setNombre] = useState('')
   const [codigoReps, setCodigoReps] = useState('')
-  const [territorioNombre, setTerritorioNombre] = useState(
-    TERRITORIOS_SALUD_COLOMBIA.find((t) => t.nombre === 'Santander')?.nombre ||
-      TERRITORIOS_SALUD_COLOMBIA[0].nombre,
-  )
-  const [municipio, setMunicipio] = useState('Bucaramanga')
+  const [territorioNombre, setTerritorioNombre] = useState('')
+  const [municipio, setMunicipio] = useState('')
   const [direccion, setDireccion] = useState('')
   const [telefono, setTelefono] = useState('')
-  const [director, setDirector] = useState(currentUser.nombre_completo)
-  const [responsableCorreo, setResponsableCorreo] = useState(currentUser.correo)
-  const [areaM2, setAreaM2] = useState('107.58')
-  const [pisosNiveles, setPisosNiveles] = useState('1')
-  const [cuartosAmbientes, setCuartosAmbientes] = useState('7')
-  const [banosUnidades, setBanosUnidades] = useState('3')
-  const [descripcionPisos, setDescripcionPisos] = useState(
-    'Piso 1: Recepción, sala de espera, consultorios, cuarto técnico y baterías sanitarias PMR.',
-  )
-  const [tenenciaInmueble, setTenenciaInmueble] = useState<'Propio' | 'Arrendado' | 'Comodato'>('Arrendado')
-  const [accesibilidadPmr, setAccesibilidadPmr] = useState(true)
-  const [plantaElectrica, setPlantaElectrica] = useState<'SÍ' | 'NO'>('SÍ')
-  const [tanqueReservaAgua, setTanqueReservaAgua] = useState<'SÍ' | 'NO'>('SÍ')
-  const [redGasesMedicinales, setRedGasesMedicinales] = useState<'Centralizada' | 'Cilindros portátiles' | 'No aplica'>('Cilindros portátiles')
-  const [fechaInscripcion, setFechaInscripcion] = useState(today)
-  const [fechaVencimientoHab, setFechaVencimientoHab] = useState(() => addDaysISO(today, 365))
+  const [director, setDirector] = useState('')
+  const [responsableCorreo, setResponsableCorreo] = useState('')
+  const [areaM2, setAreaM2] = useState('')
+  const [pisosNiveles, setPisosNiveles] = useState('')
+  const [cuartosAmbientes, setCuartosAmbientes] = useState('')
+  const [banosUnidades, setBanosUnidades] = useState('')
+  const [descripcionPisos, setDescripcionPisos] = useState('')
+  const [tenenciaInmueble, setTenenciaInmueble] = useState<'' | 'Propio' | 'Arrendado' | 'Comodato'>('')
+  const [accesibilidadPmr, setAccesibilidadPmr] = useState<'' | 'SI' | 'NO'>('')
+  const [plantaElectrica, setPlantaElectrica] = useState<'' | 'SÍ' | 'NO'>('')
+  const [tanqueReservaAgua, setTanqueReservaAgua] = useState<'' | 'SÍ' | 'NO'>('')
+  const [redGasesMedicinales, setRedGasesMedicinales] = useState<
+    '' | 'Centralizada' | 'Cilindros portátiles' | 'No aplica'
+  >('')
+  const [fechaInscripcion, setFechaInscripcion] = useState('')
+  const [fechaVencimientoHab, setFechaVencimientoHab] = useState('')
 
   // Capacidad instalada oficial según Resolución 3100 de 2019 (REPS) + Farmacia y Telemedicina
-  const [capacidadCantidades, setCapacidadCantidades] = useState<Record<string, number>>({
-    'reps-cap-cons-ext': 6,
-    'reps-cap-cons-urg': 0,
-    'reps-cap-sala-proc': 1,
-    'reps-cap-sala-quir': 0,
-    'reps-cap-sala-partos': 0,
-    'reps-cap-silla-odon': 2,
-    'reps-cap-silla-hemo': 0,
-    'reps-cap-silla-quimio': 0,
-    'reps-cap-silla-sm': 0,
-    'reps-cap-cama-adulto': 0,
-    'reps-cap-cama-ped': 0,
-    'reps-cap-cama-obst': 0,
-    'reps-cap-cama-uci': 0,
-    'reps-cap-cama-ucin': 0,
-    'reps-cap-camilla-obs': 0,
-    'reps-cap-camilla-rec': 0,
-    'reps-cap-camilla-otras': 2,
-    'reps-cap-farm-ventanillas': 2,
-    'reps-cap-tele-modulos': 1,
-    'reps-cap-amb-tab': 0,
-    'reps-cap-amb-tam': 0,
-    'reps-cap-umovil': 0,
-  })
+  const [capacidadCantidades, setCapacidadCantidades] = useState<Record<string, number>>(
+    createInitialCapacidadCantidades,
+  )
 
-  const [autoAssignCatalog, setAutoAssignCatalog] = useState(true)
+  const [autoAssignCatalog, setAutoAssignCatalog] = useState(false)
   const [serviciosSede, setServiciosSede] = useState<SedeServicioHabilitadoREPS[]>([])
+  const [resetKey, setResetKey] = useState(0)
+
+  const resetForm = () => {
+    setNombre('')
+    setCodigoReps('')
+    setTerritorioNombre('')
+    setMunicipio('')
+    setDireccion('')
+    setTelefono('')
+    setDirector('')
+    setResponsableCorreo('')
+    setAreaM2('')
+    setPisosNiveles('')
+    setCuartosAmbientes('')
+    setBanosUnidades('')
+    setDescripcionPisos('')
+    setTenenciaInmueble('')
+    setAccesibilidadPmr('')
+    setPlantaElectrica('')
+    setTanqueReservaAgua('')
+    setRedGasesMedicinales('')
+    setFechaInscripcion('')
+    setFechaVencimientoHab('')
+    setCapacidadCantidades(createInitialCapacidadCantidades())
+    setAutoAssignCatalog(false)
+    setServiciosSede([])
+    setResetKey((k) => k + 1)
+  }
+
+  useEffect(() => {
+    if (isOpen) {
+      resetForm()
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
-  const terrObj = findTerritorioByName(territorioNombre)
+  const terrObj = territorioNombre ? findTerritorioByName(territorioNombre) : null
 
   const handleSelectTerritorio = (nextTerrName: string) => {
     setTerritorioNombre(nextTerrName)
-    const found = findTerritorioByName(nextTerrName)
-    setMunicipio(found.capital_o_cabecera)
-    if (!nombre.trim()) {
-      setNombre(`Sede ${found.nombre}`)
-    }
-    if (!codigoReps.trim()) {
-      setCodigoReps(`${found.codigo_divipola.padEnd(5, '0')}0452101`)
-    }
   }
 
   const updateCapItem = (id: string, val: number) => {
@@ -136,9 +146,11 @@ export default function SedeGeoModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!nombre.trim() || !direccion.trim()) return
+    if (!territorioNombre || !terrObj || !nombre.trim() || !direccion.trim()) return
 
     const sedeId = `sede-${terrObj.nombre.toLowerCase().replace(/[^a-z0-9]/g, '')}-${Date.now().toString().slice(-3)}`
+    const fechaInscFinal = fechaInscripcion || today
+    const fechaVencFinal = fechaVencimientoHab || addDaysISO(fechaInscFinal, 365)
 
     updateDb((draft) => {
       const nuevaSede: Sede = {
@@ -150,25 +162,28 @@ export default function SedeGeoModal({
         municipio: municipio.trim() || terrObj.capital_o_cabecera,
         ciudad: `${municipio.trim() || terrObj.capital_o_cabecera}, ${terrObj.nombre}`,
         direccion: direccion.trim(),
-        telefono: telefono.trim() || '(601) 600 0000',
+        telefono: telefono.trim(),
         director_responsable: director.trim() || currentUser.nombre_completo,
-        fecha_inscripcion_reps: fechaInscripcion,
-        fecha_vencimiento_habilitacion: fechaVencimientoHab,
+        fecha_inscripcion_reps: fechaInscFinal,
+        fecha_vencimiento_habilitacion: fechaVencFinal,
         es_nacional: false,
         activa: true,
         descripcion_infraestructura: `Habilitación ${terrObj.tipo_entidad} ante ${terrObj.ente_territorial_salud}. Ubicación: ${municipio.trim()}, ${terrObj.nombre} (${direccion.trim()}).`,
         capacidad_instalada_resumen: resumenCapacidad3100,
         capacidad_instalada_cantidades: { ...capacidadCantidades },
-        area_m2: Number(areaM2) || 100,
-        pisos_niveles: Number(pisosNiveles) || 1,
-        cuartos_ambientes: Number(cuartosAmbientes) || 1,
-        banos_unidades: Number(banosUnidades) || 1,
+        area_m2: Number(areaM2) || 0,
+        pisos_niveles: Number(pisosNiveles) || 0,
+        cuartos_ambientes: Number(cuartosAmbientes) || 0,
+        banos_unidades: Number(banosUnidades) || 0,
         descripcion_pisos: descripcionPisos.trim(),
-        tenencia_inmueble: tenenciaInmueble,
-        accesibilidad_pmr: accesibilidadPmr,
-        planta_electrica: plantaElectrica,
-        tanque_reserva_agua: tanqueReservaAgua,
-        red_gases_medicinales: redGasesMedicinales,
+        tenencia_inmueble: (tenenciaInmueble || 'Arrendado') as 'Propio' | 'Arrendado' | 'Comodato',
+        accesibilidad_pmr: accesibilidadPmr === 'SI',
+        planta_electrica: (plantaElectrica || 'NO') as 'SÍ' | 'NO',
+        tanque_reserva_agua: (tanqueReservaAgua || 'NO') as 'SÍ' | 'NO',
+        red_gases_medicinales: (redGasesMedicinales || 'No aplica') as
+          | 'Centralizada'
+          | 'Cilindros portátiles'
+          | 'No aplica',
         consultorios_totales: totalConsultorios,
         salas_procedimientos: totalSalas,
         camas_camillas: totalCamasCamillas,
@@ -182,13 +197,13 @@ export default function SedeGeoModal({
       // Programar en el Plan de Trabajo la renovación anual de habilitación (30 días antes del vencimiento)
       pushToWorkPlan(draft, {
         titulo: `[RENOVACIÓN ANUAL HABILITACIÓN REPS] ${nuevaSede.nombre}`,
-        descripcion: `La habilitación de la sede vence el ${formatDateES(fechaVencimientoHab)}. Debe renovarse obligatoriamente dentro de los 30 días anteriores (desde el ${formatDateES(addDaysISO(fechaVencimientoHab, -30))}); su no realización deja SIN HABILITACIÓN la sede.`,
+        descripcion: `La habilitación de la sede vence el ${formatDateES(fechaVencFinal)}. Debe renovarse obligatoriamente dentro de los 30 días anteriores (desde el ${formatDateES(addDaysISO(fechaVencFinal, -30))}); su no realización deja SIN HABILITACIÓN la sede.`,
         sede_id: sedeId,
         modulo_origen: 'Administración',
         referencia_origen_id: `hab-reps-${sedeId}`,
         responsable: director.trim() || currentUser.nombre_completo,
         responsable_correo: responsableCorreo.trim() || currentUser.correo,
-        fecha_limite: fechaVencimientoHab,
+        fecha_limite: fechaVencFinal,
         usuario_creador: currentUser.nombre_completo,
       })
 
@@ -256,6 +271,12 @@ export default function SedeGeoModal({
       return draft
     }, `Sede "${nombre.trim()}" creada exitosamente en ${terrObj.nombre} con capacidad instalada REPS Res. 3100.`)
 
+    resetForm()
+    onClose()
+  }
+
+  const handleClose = () => {
+    resetForm()
     onClose()
   }
 
@@ -271,7 +292,7 @@ export default function SedeGeoModal({
   ] as const
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" onClick={handleClose}>
       <div className="case-dialog record-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="case-dialog-header">
           <div className="record-dialog-title">
@@ -283,7 +304,7 @@ export default function SedeGeoModal({
               <h2>Crear Nueva Sede y Registrar Capacidad Instalada</h2>
             </div>
           </div>
-          <button type="button" className="icon-button" onClick={onClose}>
+          <button type="button" className="icon-button" onClick={handleClose}>
             <X size={18} />
           </button>
         </div>
@@ -294,9 +315,11 @@ export default function SedeGeoModal({
             <section className="case-section">
               <h3>
                 <span>1. Datos de Identificación y Ubicación de la Sede</span>
-                <span className="plan-badge plan-complete">
-                  <ShieldCheck size={13} /> {terrObj.ente_territorial_salud}
-                </span>
+                {terrObj && (
+                  <span className="plan-badge plan-complete">
+                    <ShieldCheck size={13} /> {terrObj.ente_territorial_salud}
+                  </span>
+                )}
               </h3>
 
               <div className="plan-form-grid">
@@ -305,9 +328,11 @@ export default function SedeGeoModal({
                     Departamento o Distrito de Habilitación <b>*</b>
                   </span>
                   <select
-                    value={terrObj.nombre}
+                    required
+                    value={territorioNombre}
                     onChange={(e) => handleSelectTerritorio(e.target.value)}
                   >
+                    <option value="">Seleccione un departamento o distrito...</option>
                     <optgroup label="Distritos Especiales con Secretaría de Salud Distrital">
                       {TERRITORIOS_SALUD_COLOMBIA.filter(
                         (t) => t.tipo_entidad === 'Distrito Especial / Salud',
@@ -337,7 +362,7 @@ export default function SedeGeoModal({
                     required
                     value={municipio}
                     onChange={(e) => setMunicipio(e.target.value)}
-                    placeholder="Ej. Bucaramanga"
+                    placeholder="Ingrese el municipio o localidad"
                   />
                 </label>
 
@@ -349,7 +374,7 @@ export default function SedeGeoModal({
                     required
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
-                    placeholder={`Ej. Sede ${terrObj.nombre}`}
+                    placeholder="Ingrese el nombre de la sede"
                   />
                 </label>
 
@@ -361,7 +386,7 @@ export default function SedeGeoModal({
                     required
                     value={codigoReps}
                     onChange={(e) => setCodigoReps(e.target.value)}
-                    placeholder={`${terrObj.codigo_divipola.padEnd(5, '0')}0452101`}
+                    placeholder="Ingrese el código REPS de habilitación"
                   />
                 </label>
 
@@ -373,7 +398,7 @@ export default function SedeGeoModal({
                     required
                     value={direccion}
                     onChange={(e) => setDireccion(e.target.value)}
-                    placeholder="Ej. CL 22 N. 14-05 Barrio Alcázares"
+                    placeholder="Ingrese la dirección física de la sede"
                   />
                 </label>
 
@@ -382,7 +407,7 @@ export default function SedeGeoModal({
                   <input
                     value={telefono}
                     onChange={(e) => setTelefono(e.target.value)}
-                    placeholder="(607) 643 1000"
+                    placeholder="Ingrese el teléfono de contacto"
                   />
                 </label>
 
@@ -394,6 +419,7 @@ export default function SedeGeoModal({
                     required
                     value={director}
                     onChange={(e) => setDirector(e.target.value)}
+                    placeholder="Nombre completo del director o responsable"
                   />
                 </label>
 
@@ -406,6 +432,7 @@ export default function SedeGeoModal({
                     required
                     value={responsableCorreo}
                     onChange={(e) => setResponsableCorreo(e.target.value)}
+                    placeholder="correo@ejemplo.com"
                   />
                 </label>
 
@@ -419,7 +446,9 @@ export default function SedeGeoModal({
                     value={fechaInscripcion}
                     onChange={(e) => {
                       setFechaInscripcion(e.target.value)
-                      setFechaVencimientoHab(addDaysISO(e.target.value, 365))
+                      if (e.target.value && !fechaVencimientoHab) {
+                        setFechaVencimientoHab(addDaysISO(e.target.value, 365))
+                      }
                     }}
                   />
                 </label>
@@ -598,10 +627,11 @@ export default function SedeGeoModal({
                         value={tenenciaInmueble}
                         onChange={(e) =>
                           setTenenciaInmueble(
-                            e.target.value as 'Propio' | 'Arrendado' | 'Comodato',
+                            e.target.value as '' | 'Propio' | 'Arrendado' | 'Comodato',
                           )
                         }
                       >
+                        <option value="">Seleccione...</option>
                         <option value="Propio">Propio</option>
                         <option value="Arrendado">Arrendado</option>
                         <option value="Comodato">Comodato</option>
@@ -611,9 +641,12 @@ export default function SedeGeoModal({
                     <label className="form-field">
                       <span>Accesibilidad PMR (Rampa / Ascensor)</span>
                       <select
-                        value={accesibilidadPmr ? 'SI' : 'NO'}
-                        onChange={(e) => setAccesibilidadPmr(e.target.value === 'SI')}
+                        value={accesibilidadPmr}
+                        onChange={(e) =>
+                          setAccesibilidadPmr(e.target.value as '' | 'SI' | 'NO')
+                        }
                       >
+                        <option value="">Seleccione...</option>
                         <option value="SI">SÍ — Cumple Accesibilidad PMR</option>
                         <option value="NO">NO</option>
                       </select>
@@ -623,8 +656,9 @@ export default function SedeGeoModal({
                       <span>Planta Eléctrica / UPS de Respaldo</span>
                       <select
                         value={plantaElectrica}
-                        onChange={(e) => setPlantaElectrica(e.target.value as 'SÍ' | 'NO')}
+                        onChange={(e) => setPlantaElectrica(e.target.value as '' | 'SÍ' | 'NO')}
                       >
+                        <option value="">Seleccione...</option>
                         <option value="SÍ">SÍ</option>
                         <option value="NO">NO</option>
                       </select>
@@ -634,8 +668,9 @@ export default function SedeGeoModal({
                       <span>Tanque de Reserva de Agua Potable</span>
                       <select
                         value={tanqueReservaAgua}
-                        onChange={(e) => setTanqueReservaAgua(e.target.value as 'SÍ' | 'NO')}
+                        onChange={(e) => setTanqueReservaAgua(e.target.value as '' | 'SÍ' | 'NO')}
                       >
+                        <option value="">Seleccione...</option>
                         <option value="SÍ">SÍ</option>
                         <option value="NO">NO</option>
                       </select>
@@ -647,10 +682,15 @@ export default function SedeGeoModal({
                         value={redGasesMedicinales}
                         onChange={(e) =>
                           setRedGasesMedicinales(
-                            e.target.value as 'Centralizada' | 'Cilindros portátiles' | 'No aplica',
+                            e.target.value as
+                              | ''
+                              | 'Centralizada'
+                              | 'Cilindros portátiles'
+                              | 'No aplica',
                           )
                         }
                       >
+                        <option value="">Seleccione...</option>
                         <option value="Centralizada">Red Centralizada</option>
                         <option value="Cilindros portátiles">Cilindros portátiles</option>
                         <option value="No aplica">No aplica</option>
@@ -659,26 +699,28 @@ export default function SedeGeoModal({
                   </div>
                 </div>
 
-                <div className="uiaf-callout plan-wide" style={{ margin: '6px 0 0' }}>
-                  <span>
-                    <AlertTriangle size={18} />
-                  </span>
-                  <div>
-                    <strong>
-                      Control de Renovación Anual de Habilitación REPS (Ventana obligatoria: 30 días antes del vencimiento)
-                    </strong>
-                    <p>
-                      {evaluateSedeHabilitacionStatus(fechaVencimientoHab, today).detalle}
-                    </p>
+                {fechaVencimientoHab && (
+                  <div className="uiaf-callout plan-wide" style={{ margin: '6px 0 0' }}>
+                    <span>
+                      <AlertTriangle size={18} />
+                    </span>
+                    <div>
+                      <strong>
+                        Control de Renovación Anual de Habilitación REPS (Ventana obligatoria: 30 días antes del vencimiento)
+                      </strong>
+                      <p>
+                        {evaluateSedeHabilitacionStatus(fechaVencimientoHab, today).detalle}
+                      </p>
+                    </div>
+                    <span
+                      className={`plan-badge ${
+                        evaluateSedeHabilitacionStatus(fechaVencimientoHab, today).badgeClass
+                      }`}
+                    >
+                      {evaluateSedeHabilitacionStatus(fechaVencimientoHab, today).label}
+                    </span>
                   </div>
-                  <span
-                    className={`plan-badge ${
-                      evaluateSedeHabilitacionStatus(fechaVencimientoHab, today).badgeClass
-                    }`}
-                  >
-                    {evaluateSedeHabilitacionStatus(fechaVencimientoHab, today).label}
-                  </span>
-                </div>
+                )}
               </div>
             </section>
 
@@ -796,6 +838,7 @@ export default function SedeGeoModal({
                 </span>
               </h3>
               <SedeServiciosREPSManager
+                key={resetKey}
                 servicios={serviciosSede}
                 onChange={setServiciosSede}
               />
@@ -827,7 +870,7 @@ export default function SedeGeoModal({
               <span>
                 La sede quedará habilitada con sus datos de identificación y capacidad instalada.
               </span>
-              <button type="button" className="button button-secondary" onClick={onClose}>
+              <button type="button" className="button button-secondary" onClick={handleClose}>
                 Cancelar
               </button>
               <button type="submit" className="button button-primary">
