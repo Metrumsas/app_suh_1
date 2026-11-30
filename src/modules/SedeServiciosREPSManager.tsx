@@ -1473,27 +1473,24 @@ export default function SedeServiciosREPSManager({
                               )
                             }
                             style={{
+                              border: 'none',
+                              background: 'transparent',
+                              padding: 0,
+                              color: '#1d4ed8',
+                              fontWeight: 700,
+                              fontSize: 12.5,
+                              cursor: 'pointer',
+                              textDecoration: 'underline',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               gap: 5,
-                              padding: '5px 10px',
-                              borderRadius: 999,
-                              background: '#dcfce7',
-                              color: '#166534',
-                              border: '1px solid #86efac',
-                              fontSize: 11,
-                              fontWeight: 700,
                               whiteSpace: 'nowrap',
-                              wordBreak: 'keep-all',
-                              overflowWrap: 'normal',
-                              cursor: 'pointer',
-                              textDecoration: 'none',
                               lineHeight: 1.2,
                             }}
                           >
-                            <FileDown size={12} style={{ flexShrink: 0 }} />
-                            <span>{srv.numero_distintivo || 'Ver Distintivo'}</span>
+                            <FileDown size={13} style={{ flexShrink: 0 }} />
+                            <span>{srv.numero_distintivo || 'Abrir PDF Distintivo'}</span>
                           </button>
                         ) : (
                           <span
